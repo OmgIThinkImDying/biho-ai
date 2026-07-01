@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Biho.ai — Своя модель видео</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0a0a12;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 12px;
+            color: #fff;
+        }
+        .glass {
+            background: rgba(10, 10, 20, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            border-radius: 40px;
+            padding: 24px 20px 32px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.15), inset 0 0 60px rgba(255, 0, 255, 0.05);
+        }
+        .neon-title {
+            font-size: 2.6rem;
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #ff00cc, #00ffff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(255, 0, 204, 0.4), 0 0 60px rgba(0, 255, 255, 0.3);
+            margin-bottom: 4px;
+        }
+        .model-name {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #88ffff;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            border-bottom: 1px dashed rgba(0, 255, 255, 0.2);
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+        .model-name input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+            color: #ff88dd;
+            font-size: 1rem;
+            text-align: center;
+            width: 180px;
+            padding: 4px 8px;
+            outline: none;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .model-name input::placeholder {
+            color: #556;
+            letter-spacing: 1px;
+        }
+        .balance-box {
+            background: rgba(0, 255, 255, 0.06);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 60px;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.05);
+        }
+        .balance-label {
+            font-size: 0.9rem;
+            color: #88ffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .balance-label span {
+            font-size: 1.3rem;
+        }
+        .balance-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffcc00, #ff8800);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 25px rgba(255, 200, 0, 0.5);
+        }
+        .clicker-area {
+            background: rgba(255, 0, 204, 0.05);
+            border: 1px solid rgba(255, 0, 204, 0.25);
+            border-radius: 30px;
+            padding: 20px;
+            margin-bottom: 28px;
+            text-align: center;
+            box-shadow: inset 0 0 40px rgba(255, 0, 204, 0.03);
+        }
+        .coin-btn {
+            background: radial-gradient(circle at 30% 30%, #ffdd44, #e6a800);
+            border: none;
+            border-radius: 50%;
+            width: 110px;
+            height: 110px;
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: #4d3800;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.4), 0 8px 0 #a77c00;
+            transition: all 0.05s ease;
+            cursor: pointer;
+            touch-action: manipulation;
+            user-select: none;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .coin-btn:active {
+            transform: scale(0.92) translateY(5px);
+            box-shadow: 0 0 80px rgba(255, 215, 0, 0.7);
+        }
+        .click-hint {
+            color: #ccb;
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+        .click-hint strong {
+            color: #ffdd55;
+        }
+        .video-section {
+            background: rgba(0, 255, 255, 0.03);
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            border-radius: 28px;
+            padding: 18px 16px;
+            margin-bottom: 24px;
+        }
+        .video-prompt {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 60px;
+            padding: 14px 20px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+            margin-bottom: 14px;
+        }
+        .video-prompt:focus {
+            border-color: #ff00cc;
+            box-shadow: 0 0 30px rgba(255, 0, 204, 0.15);
+        }
+        .video-prompt::placeholder {
+            color: #778;
+        }
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff00cc, #00ffff);
+            border: none;
+            border-radius: 60px;
+            padding: 16px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0a0a12;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 0 40px rgba(255, 0, 204, 0.2);
+            letter-spacing: 1px;
+            touch-action: manipulation;
+        }
+        .generate-btn:active {
+            transform: scale(0.96);
+            box-shadow: 0 0 80px rgba(0, 255, 255, 0.4);
+        }
+        .generate-btn:disabled {
+            opacity: 0.4;
+            transform: scale(0.98);
+            pointer-events: none;
+        }
+        .video-result {
+            margin-top: 18px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #000;
+            aspect-ratio: 16 / 9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 0, 204, 0.2);
+            position: relative;
+        }
+        .video-result canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .video-placeholder {
+            color: #556;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 10px;
+            position: absolute;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .status-msg {
+            text-align: center;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            min-height: 24px;
+            color: #8cf;
+        }
+        .footer {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #334;
+            letter-spacing: 1px;
+        }
+        .neon-glow {
+            animation: pulseGlow 2.8s infinite alternate;
+        }
+        @keyframes pulseGlow {
+            0% { opacity: 0.7; text-shadow: 0 0 20px rgba(255, 0, 204, 0.2); }
+            100% { opacity: 1; text-shadow: 0 0 60px rgba(0, 255, 255, 0.5); }
+        }
+        .style-tag {
+            display: inline-block;
+            background: rgba(255, 0, 204, 0.15);
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            color: #ff88dd;
+            letter-spacing: 2px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass">
+    <div class="neon-title neon-glow">Biho.ai</div>
+    <div class="model-name">
+        🧠 <input type="text" id="modelNameInput" placeholder="назови модель" maxlength="30" />
+    </div>
+
+    <!-- БАЛАНС -->
+    <div class="balance-box">
+        <div class="balance-label"><span>🪙</span> Монеты</div>
+        <div class="balance-value" id="balanceDisplay">0.0</div>
+    </div>
+
+    <!-- КЛИКЕР -->
+    <div class="clicker-area">
+        <button class="coin-btn" id="clickBtn">🪙</button>
+        <div class="click-hint">нажми = <strong>+0.5</strong> монеты</div>
+    </div>
+
+    <!-- ВИДЕО -->
+    <div class="video-section">
+        <input type="text" class="video-prompt" id="promptInput" placeholder="опиши видео... например: неоновая волна" />
+        <button class="generate-btn" id="generateBtn">✨ Создать видео</button>
+        <div class="video-result" id="videoContainer">
+            <canvas id="videoCanvas"></canvas>
+            <div class="video-placeholder" id="placeholderText">🎬 опиши сцену</div>
+        </div>
+        <div class="status-msg" id="statusMsg">готов к работе</div>
+        <div class="style-tag">⚡ нейросеть в браузере</div>
+    </div>
+
+    <div class="footer">🧬 твоя модель · видео без API</div>
+</div>
+
+<script>
+    (function() {
+        // ---- НАСТРОЙКИ ----
+        const COST_PER_VIDEO = 2.5;
+        const CLICK_REWARD = 0.5;
+
+        // ---- ЭЛЕМЕНТЫ ----
+        const balanceEl = document.getElementById('balanceDisplay');
+        const clickBtn = document.getElementById('clickBtn');
+        const generateBtn = document.getElementById('generateBtn');
+        const promptInput = document.getElementById('promptInput');
+        const statusMsg = document.getElementById('statusMsg');
+        const canvas = document.getElementById('videoCanvas');
+        const ctx = canvas.getContext('2d');
+        const placeholderText = document.getElementById('placeholderText');
+        const modelNameInput = document.getElementById('modelNameInput');
+
+        // ---- СОСТОЯНИЕ ----
+        let balance = 0.0;
+        let isGenerating = false;
+        let animationId = null;
+        let videoFrames = [];
+
+        // ---- ЗАГРУЗКА ----
+        function loadBalance() {
+            try {
+                const saved = localStorage.getItem('biho_balance');
+                if (saved !== null) {
+                    const val = parseFloat(saved);
+                    if (!isNaN(val) && val >= 0) balance = val;
+                }
+            } catch (_) {}
+            updateBalanceUI();
+        }
+
+        function saveBalance() {
+            try {
+                localStorage.setItem('biho_balance', balance.toString());
+            } catch (_) {}
+        }
+
+        function updateBalanceUI() {
+            balanceEl.textContent = balance.toFixed(1);
+            saveBalance();
+        }
+
+        // ---- МОДЕЛЬ (имя) ----
+        function loadModelName() {
+            try {
+                const name = localStorage.getItem('biho_model_name');
+                if (name) modelNameInput.value = name;
+            } catch (_) {}
+        }
+        modelNameInput.addEventListener('change', function() {
+            try {
+                localStorage.setItem('biho_model_name', this.value.trim() || '');
+            } catch (_) {}
+        });
+
+        // ---- КЛИКЕР ----
+        clickBtn.addEventListener('click', function(e) {
+            balance += CLICK_REWARD;
+            this.style.transform = 'scale(0.85)';
+            setTimeout(() => { this.style.transform = ''; }, 100);
+            updateBalanceUI();
+            statusMsg.textContent = `+${CLICK_REWARD.toFixed(1)} монеты!`;
+            setTimeout(() => {
+                if (!isGenerating) statusMsg.textContent = 'готов к работе';
+            }, 800);
+        });
+
+        // ---- ГЕНЕРАЦИЯ ВИДЕО (БЕЗ API) ----
+        function generateNeonVideo(promptText) {
+            if (isGenerating) return;
+            if (balance < COST_PER_VIDEO) {
+                statusMsg.textContent = `❌ нужно ${COST_PER_VIDEO} монет`;
+                return;
+            }
+
+            balance -= COST_PER_VIDEO;
+            updateBalanceUI();
+
+            isGenerating = true;
+            generateBtn.disabled = true;
+            generateBtn.textContent = '⏳ генерация...';
+            statusMsg.textContent = '🎨 нейросеть рисует...';
+            placeholderText.style.display = 'none';
+
+            // Остановить старую анимацию
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+
+            // ПАРАМЕТРЫ ВИДЕО (из текста)
+            const seed = promptText.length + Date.now() % 1000;
+            const numParticles = 60 + (promptText.length % 40);
+            const speed = 0.02 + (promptText.length % 10) * 0.005;
+            const hueShift = (promptText.length * 7) % 360;
+
+            // Генерируем частицы
+            const particles = [];
+            for (let i = 0; i < numParticles; i++) {
+                particles.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    vx: (Math.random() - 0.5) * 0.02,
+                    vy: (Math.random() - 0.5) * 0.02,
+                    size: 2 + Math.random() * 6,
+                    hue: (hueShift + Math.random() * 60) % 360,
+                    brightness: 0.6 + Math.random() * 0.4,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            // Вторая волна частиц (неоновые линии)
+            const lines = [];
+            for (let i = 0; i < 20; i++) {
+                lines.push({
+                    x1: Math.random(),
+                    y1: Math.random(),
+                    x2: Math.random(),
+                    y2: Math.random(),
+                    hue: (hueShift + 120 + Math.random() * 40) % 360,
+                    life: 0.3 + Math.random() * 0.7
+                });
+            }
+
+            let frame = 0;
+            const maxFrames = 300; // 5 секунд при 60fps
+
+            function drawFrame() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const w = canvas.width = rect.width || 400;
+                const h = canvas.height = rect.height || 225;
+
+                // Очистка с затемнением (эффект трейлов)
+                ctx.fillStyle = 'rgba(10, 10, 18, 0.15)';
+                ctx.fillRect(0, 0, w, h);
+
+                // Рисуем свечение (фон)
+                const grad = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, w*0.7);
+                grad.addColorStop(0, `hsla(${hueShift}, 80%, 15%, 0.3)`);
+                grad.addColorStop(1, `hsla(${(hueShift+180)%360}, 80%, 5%, 0)`);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+
+                // ---- ЧАСТИЦЫ ----
+                particles.forEach(p => {
+                    p.x += p.vx + Math.sin(frame * speed + p.phase) * 0.002;
+                    p.y += p.vy + Math.cos(frame * speed * 0.7 + p.phase) * 0.002;
+                    if (p.x < 0) p.x = 1;
+                    if (p.x > 1) p.x = 0;
+                    if (p.y < 0) p.y = 1;
+                    if (p.y > 1) p.y = 0;
+
+                    const px = p.x * w;
+                    const py = p.y * h;
+                    const size = p.size * (0.8 + 0.2 * Math.sin(frame * 0.05 + p.phase));
+
+                    // Свечение вокруг частицы
+                    const glow = ctx.createRadialGradient(px, py, 0, px, py, size * 4);
+                    glow.addColorStop(0, `hsla(${p.hue}, 100%, ${p.brightness * 80}%, 0.9)`);
+                    glow.addColorStop(0.5, `hsla(${p.hue}, 100%, ${p.brightness * 50}%, 0.3)`);
+                    glow.addColorStop(1, `hsla(${p.hue}, 100%, ${p.brightness * 30}%, 0)`);
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(px, py, size * 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Ядро частицы
+                    ctx.fillStyle = `hsla(${p.hue}, 100%, ${p.brightness * 90}%, 1)`;
+                    ctx.shadowColor = `hsla(${p.hue}, 100%, 80%, 0.8)`;
+                    ctx.shadowBlur = size * 3;
+                    ctx.beginPath();
+                    ctx.arc(px, py, size * 0.6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                });
+
+                // ---- НЕОНОВЫЕ ЛИНИИ ----
+                lines.forEach((line, idx) => {
+                    const lx1 = line.x1 * w + Math.sin(frame * 0.02 + idx) * 20;
+                    const ly1 = line.y1 * h + Math.cos(frame * 0.025 + idx * 1.5) * 20;
+                    const lx2 = line.x2 * w + Math.sin(frame * 0.02 + idx * 0.7 + 2) * 20;
+                    const ly2 = line.y2 * h + Math.cos(frame * 0.025 + idx * 0.9 + 1) * 20;
+
+                    ctx.beginPath();
+                    ctx.moveTo(lx1, ly1);
+                    ctx.lineTo(lx2, ly2);
+                    ctx.strokeStyle = `hsla(${line.hue}, 100%, 70%, ${0.3 + 0.3 * Math.sin(frame * 0.03 + idx)})`;
+                    ctx.lineWidth = 2 + Math.sin(frame * 0.04 + idx * 2) * 1;
+                    ctx.shadowColor = `hsla(${line.hue}, 100%, 80%, 0.6)`;
+                    ctx.shadowBlur = 20;
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                });
+
+                // ---- ТЕКСТ (имя модели) ----
+                const modelName = modelNameInput.value.trim() || 'Модель';
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = `hsla(${(hueShift + 180) % 360}, 80%, 80%, 0.12)`;
+                ctx.font = `bold ${Math.min(w, h) * 0.12}px monospace`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(`⚡ ${modelName}`, w/2, h - 10);
+
+                // ---- ВОДЯНОЙ ЗНАК ----
+                ctx.fillStyle = 'rgba(255,255,255,0.04)';
+                ctx.font = `${Math.min(w, h) * 0.05}px monospace`;
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('biho.ai', w - 10, h - 6);
+
+                frame++;
+
+                if (frame < maxFrames) {
+                    animationId = requestAnimationFrame(drawFrame);
+                } else {
+                    isGenerating = false;
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = '✨ Создать видео';
+                    statusMsg.textContent = `✅ видео готово! (списано ${COST_PER_VIDEO} монет)`;
+                }
+            }
+
+            // Стартуем анимацию
+            drawFrame();
+        }
+
+        // ---- ОБРАБОТЧИК ----
+        generateBtn.addEventListener('click', function() {
+            const prompt = promptInput.value.trim() || 'неоновая абстракция';
+            generateNeonVideo(prompt);
+        });
+
+        promptInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                generateBtn.click();
+            }
+        });
+
+        // ---- ИНИЦИАЛИЗАЦИЯ ----
+        loadBalance();
+        loadModelName();
+
+        // Настройка canvas под размер
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width || 400;
+            canvas.height = rect.height || 225;
+            // Рисуем заглушку
+            ctx.fillStyle = '#0a0a12';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#334';
+            ctx.font = '16px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🎬 неоновая студия', canvas.width/2, canvas.height/2 - 10);
+            ctx.fillStyle = '#445';
+            ctx.font = '12px monospace';
+            ctx.fillText('опиши сцену и нажми "Создать"', canvas.width/2, canvas.height/2 + 20);
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        if (balance === 0) {
+            statusMsg.textContent = '👋 нажми на монетку, чтобы начать';
+        }
+
+        console.log('🚀 Biho.ai — генератор видео без API запущен!');
+        console.log('💡 Назови свою модель в поле сверху.');
+    })();
+</script>
+
+</body>
+</html>
